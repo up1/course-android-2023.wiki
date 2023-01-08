@@ -6,6 +6,19 @@
 
 ## 1. Intent
 
+First Activity
+```
+val intent = Intent(this, SecondActivity::class.java)
+intent.putExtra("my_key", myData.text.toString())
+startActivity(intent)
+```
+
+Second Activity
+```
+intent.getStringExtra("my_key")
+```
+
+
 
 ## 2. ViewModel
 
