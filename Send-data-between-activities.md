@@ -1,7 +1,6 @@
 # Send data between activities
 * Intent
 * ViewModel
-* Shared preferences
 * Singleton
 
 ## 1. Intent
@@ -18,8 +17,7 @@ Second Activity
 intent.getStringExtra("my_key")
 ```
 
-## 2. [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmodel)
-
+## 2. Shared preferences
 First Activity
 ```
 val sharedPreferences = getSharedPreferences("prefs", Context.MODE_PRIVATE)
@@ -34,8 +32,16 @@ val sharedPreferences = getSharedPreferences("prefs", Context.MODE_PRIVATE)
 val data = sharedPreferences.getString("my_key", "default value")
 ```
 
+## 3. Singleton
 
-## 3. Shared preferences
+Create class
+```
+object MySingleton {
+    var data: String? = null
+}
+```
 
-
-## 4. Singleton
+Use
+```
+MySingleton.data = "This is some data"
+```
