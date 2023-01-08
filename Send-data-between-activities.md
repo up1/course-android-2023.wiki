@@ -18,9 +18,21 @@ Second Activity
 intent.getStringExtra("my_key")
 ```
 
+## 2. [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmodel)
 
+First Activity
+```
+val sharedPreferences = getSharedPreferences("prefs", Context.MODE_PRIVATE)
+val editor = sharedPreferences.edit()
+editor.putString("my_key", data)
+editor.apply()
+```
 
-## 2. ViewModel
+Second Activity
+```
+val sharedPreferences = getSharedPreferences("prefs", Context.MODE_PRIVATE)
+val data = sharedPreferences.getString("my_key", "default value")
+```
 
 
 ## 3. Shared preferences
