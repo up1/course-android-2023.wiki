@@ -66,3 +66,15 @@ class MainActivity : AppCompatActivity() {
 }
 ```
 
+### Working with [Data Binding Library](https://developer.android.com/topic/libraries/data-binding)
+
+Step 1 :: Enable dataBinding in file `build.gradle`
+```
+android {
+    buildFeatures {
+        dataBinding true
+    }
+}
+```
+
+TODO
