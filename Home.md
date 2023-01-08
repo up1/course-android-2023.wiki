@@ -44,3 +44,25 @@ class MainActivity : AppCompatActivity() {
 }
 ```
 
+### Working with element in layout and Listener
+
+Example with Button
+```
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var myButton: Button
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        myButton = findViewById(R.id.my_button)
+        myButton.setOnClickListener(object : View.OnClickListener {
+            override fun onClick(view: View) {
+                println("onClick")
+            }
+        })
+    }
+}
+```
+
