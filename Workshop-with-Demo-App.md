@@ -20,7 +20,7 @@ buildFeatures {
 }
 ```
 
-Add ViewModel and LiveData
+Add dependencies of ViewModel and LiveData
 ```
 dependencies {
 
@@ -56,6 +56,27 @@ class LoginActivity : AppCompatActivity() {
 ```
 
 ## Step 2 :: Add Remote Datasource with Retrofit and OkHttp
+
+Add dependencies of Retrofit and OkHttp
+```
+dependencies {
+    implementation 'com.google.code.gson:gson:2.9.0'
+    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
+    implementation 'com.squareup.okhttp3:logging-interceptor:5.0.0-alpha.1'
+}
+```
+
+Example API 
+* https://www.appsloveworld.com/sample-rest-api-url-for-testing-with-authentication#huserlogin
+
+Enable Android to use HTTP (Clear text) in file AndroidManifest.xml
+```
+...
+<application
+        android:usesCleartextTraffic="true"
+...
+```
 
 
 
