@@ -79,11 +79,92 @@ Enable NETWORK and use HTTP (Clear text)!! in file AndroidManifest.xml
 ...
 ```
 
+Mapping API with Retrofit
+```
+interface UserApi {
 
+    @POST("/api/authaccount/login")
+    suspend fun loginUser(@Body loginRequest: LoginRequest): Response<LoginResponse>
+
+    companion object {
+        fun getApi(): UserApi? {
+            return RemoteDataSource.client?.create(UserApi::class.java)
+        }
+    }
+}
+```
+
+Create HTTP Client with OkHTTP
+```
+object RemoteDataSource {
+    var mHttpLoggingInterceptor = HttpLoggingInterceptor()
+        .setLevel(HttpLoggingInterceptor.Level.BODY)
+
+    var mOkHttpClient = OkHttpClient
+        .Builder()
+        .addInterceptor(mHttpLoggingInterceptor)
+        .build()
+
+    var retrofit: Retrofit? = null
+
+    val client: Retrofit?
+        get() {
+            if (retrofit == null) {
+                retrofit = Retrofit.Builder()
+                    .baseUrl("http://restapi.adequateshop.com")
+                    .client(mOkHttpClient)
+                    .addConverterFactory(GsonConverterFactory.create())
+                    .build()
+            }
+            return retrofit
+        }
+}
+```
+
+Call API from LoginRepository
+```
+suspend fun login(username: String, password: String): Result<LoggedInUser> {
+        try {
+            val request = LoginRequest(username, password)
+            val result = UserApi.getApi()?.loginUser(request)
+            if ((result?.code() == 200) && (result.body()?.code == 0)) {
+                val user = LoggedInUser(
+                    result.body()?.data?.id.toString(),
+                    result.body()?.data?.name.toString()
+                )
+                return Result.Success(user)
+            } else {
+                return Result.Error(IOException("Error"))
+            }
+        } catch (e: Throwable) {
+            e.printStackTrace()
+            return Result.Error(IOException("Error logging in", e))
+        }
+    }
+```
 
 ## Step 3 :: Blocking code vs Non-Blocking
 * Working with [Kotlin coroutine](https://kotlinlang.org/docs/coroutines-overview.html)
 * [Kotlin coroutines on Android](https://developer.android.com/kotlin/coroutines)
+
+Call suspend function with Kotlin coroutine
+
+LoginViewModel
+```
+fun login(username: String, password: String) {
+        // can be launched in a separate asynchronous job
+        viewModelScope.launch {
+            val result = loginRepository.login(username, password)
+
+            if (result is Result.Success) {
+                _loginResult.value =
+                    LoginResult(success = LoggedInUserView(displayName = result.data.displayName))
+            } else {
+                _loginResult.value = LoginResult(error = R.string.login_failed)
+            }
+        }
+    }
+```
 
 
 Add dependency in file build.gradle
