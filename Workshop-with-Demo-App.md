@@ -190,4 +190,146 @@ class LoginViewModel(
 }
 ```
 
+## Step 4 :: Working data in Local database (sqlite) with [Room](https://developer.android.com/training/data-storage/room)
+* Room
+* Work manager
 
+Add dependencies of Room and Work mananer
+```
+plugins {
+    id 'kotlin-kapt'
+}
+
+dependencies {
+
+    // Room for database
+    implementation 'androidx.room:room-ktx:2.4.3'
+    implementation 'androidx.room:room-runtime:2.4.3'
+    annotationProcessor 'androidx.room:room-compiler:2.4.3'
+    kapt 'androidx.room:room-compiler:2.4.3'
+
+    // Worker
+    implementation 'androidx.work:work-runtime-ktx:2.7.1'
+    
+}
+```
+
+### Create DemoDatabase
+* Entity
+* DAO (Data Access Object)
+* Room Database
+
+```
+import android.content.Context
+import androidx.lifecycle.LiveData
+import androidx.room.*
+
+@Entity
+data class Demo constructor(val message: String, @PrimaryKey val id: Int = 0)
+
+
+@Dao
+interface DemoDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertDemo(demo: Demo)
+
+    @get:Query("select * from Demo where id = 0")
+    val demoLiveData: LiveData<Demo?>
+}
+
+@Database(entities = [Demo::class], version = 1, exportSchema = false)
+abstract class DemoDatabase : RoomDatabase() {
+    abstract val demoDao: DemoDao
+}
+
+private lateinit var INSTANCE: DemoDatabase
+
+fun getDatabase(context: Context): DemoDatabase {
+    synchronized(DemoDatabase::class) {
+        if (!::INSTANCE.isInitialized) {
+            INSTANCE = Room
+                .databaseBuilder(
+                    context,
+                    DemoDatabase::class.java,
+                    "demo_db"
+                )
+                .fallbackToDestructiveMigration()
+                .build()
+        }
+    }
+    return INSTANCE
+}
+```
+
+Create Repository with Coroutin + Background Thread
+```
+class DemoRepository(val demoDao: DemoDao) {
+    fun tryInsertData() {
+        CoroutineScope(Dispatchers.IO).launch {
+            println("========== Run worker ===========")
+            demoDao.insertDemo(Demo("new data"))
+        }
+    }
+}
+```
+
+Call database from WorkManager => KotlinCoroutinesApp
+```
+import android.app.Application
+import androidx.work.*
+import androidx.work.ExistingPeriodicWorkPolicy.KEEP
+import com.example.demo.jobs.MyDemoWork
+import java.util.concurrent.TimeUnit
+
+class KotlinCoroutinesApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        setupWorkManagerJob()
+    }
+
+    private fun setupWorkManagerJob() {
+        val workManagerConfiguration = Configuration.Builder()
+            .setWorkerFactory(MyDemoWork.Factory())
+            .build()
+        WorkManager.initialize(this, workManagerConfiguration)
+
+         val constraints = Constraints.Builder()
+            .setRequiresCharging(false)
+            .setRequiredNetworkType(NetworkType.NOT_REQUIRED)
+            .build()
+
+        // Specify that the work should attempt to run every minute
+        val work = PeriodicWorkRequestBuilder<MyDemoWork>(1, TimeUnit.MINUTES)
+            .setConstraints(constraints)
+            .build()
+
+        // Enqueue it work WorkManager, keeping any previously scheduled jobs for the same
+        // work.
+        WorkManager.getInstance(this)
+            .enqueueUniquePeriodicWork(MyDemoWork::class.java.name, KEEP, work)
+    }
+}
+
+```
+
+Register workmanager in AndroidManifest.xml
+```
+<application
+        android:name=".KotlinCoroutinesApp"
+
+...
+
+       <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+
+    </application>
+
+```
