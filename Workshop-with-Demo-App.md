@@ -70,9 +70,10 @@ dependencies {
 Example API 
 * https://www.appsloveworld.com/sample-rest-api-url-for-testing-with-authentication#huserlogin
 
-Enable Android to use HTTP (Clear text) in file AndroidManifest.xml
+Enable NETWORK and use HTTP (Clear text)!! in file AndroidManifest.xml
 ```
-...
+<uses-permission android:name="android.permission.INTERNET" />
+
 <application
         android:usesCleartextTraffic="true"
 ...
