@@ -54,3 +54,37 @@ class LoginActivity : AppCompatActivity() {
     }
 }
 ```
+
+## Step 2 :: Add Remote Datasource with Retrofit and OkHttp
+
+
+
+## Step 3 :: Blocking code vs Non-Blocking
+* Working with [Kotlin coroutine](https://kotlinlang.org/docs/coroutines-overview.html)
+* [Kotlin coroutines on Android](https://developer.android.com/kotlin/coroutines)
+
+
+Add dependency in file build.gradle
+```
+dependencies {
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.3.9'
+}
+```
+
+Execute in background thread
+```
+class LoginViewModel(
+    private val loginRepository: LoginRepository
+): ViewModel() {
+
+    fun login(username: String, token: String) {
+        // Create a new coroutine to move the execution off the UI thread
+        viewModelScope.launch(Dispatchers.IO) {
+            val jsonBody = "{ username: \"$username\", token: \"$token\"}"
+            loginRepository.makeLoginRequest(jsonBody)
+        }
+    }
+}
+```
+
+
